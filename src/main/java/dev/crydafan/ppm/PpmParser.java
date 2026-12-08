@@ -13,30 +13,66 @@ class PpmParser implements AutoCloseable {
     }
 
     private void checkMagic() throws IOException {
-        byte[] header = new byte[2];
-        if (stream.read(header, 0, header.length) != 2) {
-            throw new IOException("Invalid image header");
+        int b0 = stream.read();
+        int b1 = stream.read();
+        if (b0 != 'P' || b1 != '3') {
+            throw new IOException("Cabecera PPM inválida: se esperaba P3");
         }
-        if (header[0] != 'P' || header[1] != '3') {
-            throw new IOException("Invalid image");
+        int sep = stream.read();
+        if (sep != -1 && !isWhitespace(sep) && sep != '#') {
+            throw new IOException("Cabecera PPM inválida: separador faltante tras P3");
+        }
+        if (sep == '#') {
+            skipComment();
         }
     }
 
-    // TODO: Handle negative values and comments
-    public int nextInt() throws IOException {
-        int c =  stream.read();
-        while (c == ' ' || c == '\t' || c == '\n' || c == '\r') {
+    private boolean isWhitespace(int c) {
+        return c == ' ' || c == '\t' || c == '\n' || c == '\r';
+    }
+
+    private void skipComment() throws IOException {
+        int c = stream.read();
+        while (c != -1 && c != '\n' && c != '\r') {
             c = stream.read();
+        }
+    }
+
+    public int nextInt() throws IOException {
+        int c = stream.read();
+        while (c != -1) {
+            if (isWhitespace(c)) {
+                c = stream.read();
+            } else if (c == '#') {
+                skipComment();
+                c = stream.read();
+            } else {
+                break;
+            }
         }
         if (c == -1) {
-            return -1;
+            throw new IOException("Fin de archivo inesperado al leer entero PPM");
         }
-        int result = 0;
+        if (c == '-') {
+            throw new IOException("Valor negativo no permitido en PPM P3");
+        }
+        if (c < '0' || c > '9') {
+            throw new IOException("Token inválido en PPM P3: '" + (char) c + "'");
+        }
+        long result = 0;
         while (c >= '0' && c <= '9') {
             result = result * 10 + (c - '0');
+            if (result > Integer.MAX_VALUE) {
+                throw new IOException("Entero fuera de rango en PPM P3");
+            }
             c = stream.read();
         }
-        return result;
+        if (c == '#') {
+            skipComment();
+        } else if (c != -1 && !isWhitespace(c)) {
+            throw new IOException("Carácter inválido tras entero PPM: '" + (char) c + "'");
+        }
+        return (int) result;
     }
 
     @Override
