@@ -108,4 +108,73 @@ public class RegionQueue {
             tail = size;
         }
     }
+
+    public static final class TileDeque {
+        private int[] data;
+        private int head;
+        private int size;
+
+        public TileDeque() {
+            this(4);
+        }
+
+        public TileDeque(int initialCapacity) {
+            if (initialCapacity < 1) {
+                throw new IllegalArgumentException("Capacidad inicial inválida: " + initialCapacity);
+            }
+            this.data = new int[initialCapacity];
+        }
+
+        public void pushFront(int value) {
+            if (size == data.length) {
+                grow();
+            }
+            head = (head - 1 + data.length) % data.length;
+            data[head] = value;
+            size++;
+        }
+
+        public void pushBack(int value) {
+            if (size == data.length) {
+                grow();
+            }
+            data[(head + size) % data.length] = value;
+            size++;
+        }
+
+        public int popFront() {
+            if (size == 0) {
+                throw new IllegalStateException("Deque vacío");
+            }
+            int v = data[head];
+            head = (head + 1) % data.length;
+            size--;
+            return v;
+        }
+
+        public int popBack() {
+            if (size == 0) {
+                throw new IllegalStateException("Deque vacío");
+            }
+            size--;
+            return data[(head + size) % data.length];
+        }
+
+        public boolean isEmpty() {
+            return size == 0;
+        }
+
+        public int size() {
+            return size;
+        }
+
+        private void grow() {
+            int[] next = new int[data.length * 2];
+            for (int i = 0; i < size; i++) {
+                next[i] = data[(head + i) % data.length];
+            }
+            data = next;
+            head = 0;
+        }
+    }
 }
