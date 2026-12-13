@@ -46,4 +46,66 @@ public class RegionQueue {
             return size;
         }
     }
+
+    public static final class CircularQueue {
+        private int[] data;
+        private int head;
+        private int tail;
+        private int size;
+
+        public CircularQueue() {
+            this(4);
+        }
+
+        public CircularQueue(int initialCapacity) {
+            if (initialCapacity < 1) {
+                throw new IllegalArgumentException("Capacidad inicial inválida: " + initialCapacity);
+            }
+            this.data = new int[initialCapacity];
+        }
+
+        public void enqueue(int value) {
+            if (size == data.length) {
+                grow();
+            }
+            data[tail] = value;
+            tail = (tail + 1) % data.length;
+            size++;
+        }
+
+        public int dequeue() {
+            if (size == 0) {
+                throw new IllegalStateException("Cola vacía");
+            }
+            int v = data[head];
+            head = (head + 1) % data.length;
+            size--;
+            return v;
+        }
+
+        public int peek() {
+            if (size == 0) {
+                throw new IllegalStateException("Cola vacía");
+            }
+            return data[head];
+        }
+
+        public boolean isEmpty() {
+            return size == 0;
+        }
+
+        public int size() {
+            return size;
+        }
+
+        private void grow() {
+            int[] next = new int[data.length * 2];
+            for (int i = 0; i < size; i++) {
+                next[i] = data[(head + i) % data.length];
+            }
+            data = next;
+            head = 0;
+            tail = size;
+        }
+    }
 }
