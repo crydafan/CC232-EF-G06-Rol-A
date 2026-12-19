@@ -14,8 +14,8 @@ Además, este repositorio cubre el generador sintético de escenas reproducibles
 
 - `src/main/java/`: código fuente del módulo
 - `src/test/java/`: pruebas unitarias y de verificación propias
-- `docs/evidencia/A.md`: ficha de evidencia de las 13 semanas
-- `docs/research/A.md`: ficha de investigación CS166 ("Area Minimum Queries")
+- `docs/evidencia/ROL.md`: ficha de evidencia de las 13 semanas
+- `docs/research/ROL.md`: ficha de investigación CS166 ("Area Minimum Queries")
 - `CONTRIBUTIONS.md`: registro de tareas, archivos, pruebas y SHA
 - `DECLARACIONES.md`: declaración de originalidad, fuentes y uso de IA
 
